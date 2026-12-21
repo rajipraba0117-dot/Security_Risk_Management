@@ -29,6 +29,21 @@ This repository contains the project structure, Codespaces and local development
 
 If PowerShell blocks environment activation, either use Command Prompt or invoke the environment's Python directly (`.venv\\Scripts\\python.exe`).
 
+### Run the backend locally without Docker
+
+For a local-only preview, use SQLite instead of PostgreSQL. In one PowerShell terminal at the project root, set a random JWT key and keep using this same terminal so the API retains that key:
+
+```powershell
+$env:DATABASE_URL = "sqlite:///./local-dev.db"
+$env:JWT_SECRET_KEY = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
+Set-Location backend
+..\.venv\Scripts\python.exe -m alembic upgrade head
+..\.venv\Scripts\python.exe -m app.cli create-admin
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
+```
+
+Enter the admin password twice when prompted; it is not echoed. The API starts after the admin is created. If the admin already exists but its password is forgotten, open a second PowerShell terminal, set `DATABASE_URL` to the same SQLite path, `Set-Location backend`, and run `..\.venv\Scripts\python.exe -m app.cli reset-password`. Local SQLite files are ignored by Git. PostgreSQL remains the target database for Codespaces/deployment.
+
 ## Use GitHub Codespaces (no local Python or Docker required)
 
 The `.devcontainer/` configuration prepares a cloud workspace with Python 3.13, Node.js 22, and PostgreSQL 17. Codespaces generates a random development database password into an ignored environment file and installs backend/frontend dependencies when the Codespace is created. No OpenAI key is needed for the current scaffold.

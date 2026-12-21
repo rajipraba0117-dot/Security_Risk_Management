@@ -40,4 +40,6 @@ Set `JWT_SECRET_KEY` to a random value of at least 32 characters before starting
 
 The command prompts for the initial admin email, name, and password. It refuses to run after any user already exists. There is no public registration endpoint. Once initialized, an admin can create accounts at `POST /api/v1/users` and manage roles/active status with `PATCH /api/v1/users/{user_id}`. Users sign in with `POST /api/v1/auth/login`; use the returned bearer token for `GET /api/v1/auth/me` and admin-only user-management endpoints. Access tokens expire after 30 minutes.
 
+If local login credentials are forgotten, run `python -m app.cli reset-password` from the backend directory with the same `DATABASE_URL` used by the API. This local-operator recovery flow prompts for the account email and new password, and writes an audit event; it does not expose a public password-reset endpoint.
+
 Example login request body: `{"email":"admin@example.com","password":"your-password"}`. Do not put credentials in source files or commit them. The public user response never contains password hashes.
