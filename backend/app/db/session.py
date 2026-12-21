@@ -1,18 +1,22 @@
 from collections.abc import Generator
+from functools import lru_cache
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 
-if not settings.database_url:
-    raise RuntimeError("DATABASE_URL must be set before using the database session")
+SessionLocal = sessionmaker(autoflush=False, expire_on_commit=False)
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+@lru_cache(maxsize=1)
+def get_engine() -> Engine:
+    if not settings.database_url:
+        raise RuntimeError("DATABASE_URL must be configured before accessing the database")
+    return create_engine(settings.database_url, pool_pre_ping=True)
 
 
 def get_db() -> Generator[Session, None, None]:
     """Yield one request-scoped session and always close it afterward."""
-    with SessionLocal() as session:
+    with SessionLocal(bind=get_engine()) as session:
         yield session

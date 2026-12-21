@@ -16,3 +16,8 @@ OPENAI_MODEL=gpt-4o-mini
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 EOF
 fi
+
+# Add a separate signing key if this Codespace already has a database env file.
+if ! grep -q '^JWT_SECRET_KEY=' .devcontainer/.env; then
+  printf 'JWT_SECRET_KEY=%s\n' "$(openssl rand -hex 32)" >> .devcontainer/.env
+fi

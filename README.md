@@ -4,7 +4,7 @@ An academic project scaffold for a human-supervised security risk management sys
 
 ## Current milestone
 
-This repository contains the project structure, Codespaces and local development configuration, a responsive frontend scaffold, a FastAPI health-check endpoint, initial SQLAlchemy domain models, trusted backend risk scoring, and an initial Alembic schema migration. Authentication/API workflows, AI analysis, and business screens are still future milestones.
+This repository contains the project structure, Codespaces and local development configuration, a responsive frontend scaffold, a FastAPI health-check endpoint, initial SQLAlchemy domain models, trusted backend risk scoring, an initial Alembic schema migration, and backend login/role-protected user-management endpoints. AI analysis and business screens are still future milestones.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ This repository contains the project structure, Codespaces and local development
 ## Initial setup
 
 1. In VS Code, open the integrated terminal at the project root.
-2. Copy `.env.example` to `.env`. Change the local database password consistently in `POSTGRES_PASSWORD` and `DATABASE_URL`. Keep `.env` private; it is ignored by Git.
+2. Copy `.env.example` to `.env`. Change the local database password consistently in `POSTGRES_PASSWORD` and `DATABASE_URL`, and set `JWT_SECRET_KEY` to a random secret (generate one with `openssl rand -hex 32`). Keep `.env` private; it is ignored by Git.
 3. Start PostgreSQL: `docker compose up -d db`.
 4. Install frontend packages: `cd frontend`, then `npm install`.
 5. Create a Python environment from the project root: `python -m venv .venv`.
@@ -65,12 +65,13 @@ Codespaces requires a GitHub account and is subject to the account's included us
 - Do not commit `.env`, API keys, database passwords, or real user data.
 - AI output will be treated as an untrusted proposal. Backend validation and explicit human approval are required before recommendations affect risk records; the AI must not alter permissions or execute remediation.
 - Risk scoring and access control belong to trusted backend logic, not the language model.
+- Authentication uses short-lived bearer tokens and Argon2id password hashes. The first admin is created only through the backend CLI while the user table is empty; subsequent accounts are managed by an authenticated admin.
 
 ## Development roadmap
 
 1. Project structure and environment setup (current scaffold).
 2. Database models and initial migration (implemented; migration still needs to be applied in a running database).
-3. Authentication and role-based access control.
+3. Authentication and role-based access control (login, bearer tokens, first-admin bootstrap, and admin user management implemented; frontend login remains future work).
 4. Project management.
 5. Tasks and risk register.
 6. AI analysis with validated structured output and human review.

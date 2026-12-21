@@ -29,3 +29,15 @@ Run these from the `backend/` directory, after the database is available and `DA
 For a local Windows virtual environment, use `..\.venv\Scripts\python.exe` instead of `../.venv/bin/python`.
 
 SQLAlchemy models are in `backend/app/models/`; migration environment and revisions are in `backend/alembic/`. Tests validate schema creation using in-memory SQLite and risk-scoring rules without requiring PostgreSQL.
+
+## First admin and authentication
+
+Set `JWT_SECRET_KEY` to a random value of at least 32 characters before starting the API. In the Codespace, from the `backend/` directory, create the first admin once:
+
+```bash
+../.venv/bin/python -m app.cli create-admin
+```
+
+The command prompts for the initial admin email, name, and password. It refuses to run after any user already exists. There is no public registration endpoint. Once initialized, an admin can create accounts at `POST /api/v1/users` and manage roles/active status with `PATCH /api/v1/users/{user_id}`. Users sign in with `POST /api/v1/auth/login`; use the returned bearer token for `GET /api/v1/auth/me` and admin-only user-management endpoints. Access tokens expire after 30 minutes.
+
+Example login request body: `{"email":"admin@example.com","password":"your-password"}`. Do not put credentials in source files or commit them. The public user response never contains password hashes.
