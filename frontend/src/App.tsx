@@ -18,6 +18,26 @@ type LoginResponse = {
   user: User
 }
 
+type RiskAnalysisResult = {
+  serial_number: string
+  project_name: string
+  potential_incident: string
+  threat_category: string
+  likelihood: number
+  impact: number
+  risk_score: number
+  classification: 'low' | 'medium' | 'high' | 'critical'
+  rationale: string
+  mitigation_recommendations: string[]
+  status: string
+}
+
+type RiskAnalysisResponse = {
+  analyzed_rows: number
+  review_required: boolean
+  results: RiskAnalysisResult[]
+}
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
 const TOKEN_KEY = 'sentinel_access_token'
 
@@ -188,7 +208,166 @@ function LoginScreen({ onLogin }: { onLogin: (user: User, token: string) => void
   )
 }
 
-function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
+function riskTone(classification: RiskAnalysisResult['classification']): string {
+  return `risk-badge risk-${classification}`
+}
+
+function RiskWorkbookPanel({ token }: { token: string }) {
+  const [file, setFile] = useState<File | null>(null)
+  const [result, setResult] = useState<RiskAnalysisResponse | null>(null)
+  const [error, setError] = useState('')
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [isDownloading, setIsDownloading] = useState(false)
+
+  async function downloadTemplate() {
+    setError('')
+    setIsDownloading(true)
+    try {
+      const response = await fetch(`${API_BASE_URL}/security-risks/excel-template`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error('Could not download the spreadsheet template.')
+      const objectUrl = URL.createObjectURL(await response.blob())
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = 'security-risk-import-template.xlsx'
+      anchor.click()
+      URL.revokeObjectURL(objectUrl)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not download the template.')
+    } finally {
+      setIsDownloading(false)
+    }
+  }
+
+  async function analyzeWorkbook(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!file) return
+    setError('')
+    setResult(null)
+    setIsAnalyzing(true)
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      const response = await fetch(`${API_BASE_URL}/security-risks/analyze-excel`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      })
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { detail?: string } | null
+        throw new Error(body?.detail || 'The workbook could not be analyzed.')
+      }
+      setResult(await response.json() as RiskAnalysisResponse)
+    } catch (caught) {
+      if (caught instanceof TypeError) {
+        setError('Cannot reach the security API. Make sure the backend is running, then retry.')
+      } else {
+        setError(caught instanceof Error ? caught.message : 'The workbook could not be analyzed.')
+      }
+    } finally {
+      setIsAnalyzing(false)
+    }
+  }
+
+  return (
+    <section className="risk-upload-panel" aria-labelledby="risk-upload-title">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200">Security assessment</p>
+          <h2 id="risk-upload-title" className="mt-2 text-2xl font-semibold tracking-tight">Analyze risks from Excel</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Upload a workbook with a serial number, project name, and description for each row. The AI suggests potential incidents and ratings; the backend calculates scores.</p>
+        </div>
+        <button className="template-button" disabled={isDownloading} onClick={downloadTemplate} type="button">
+          {isDownloading ? 'Preparing…' : '↓  Download template'}
+        </button>
+      </div>
+
+      <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-300/10 bg-amber-300/[0.035] p-3 text-xs leading-5 text-amber-100/80">
+        <span aria-hidden="true">!</span>
+        <p>Each row is sent to your configured OpenAI provider for analysis and may incur API usage charges. Do not upload confidential, personal, or regulated data unless your organization has approved that transfer.</p>
+      </div>
+
+      <form className="risk-upload-form" onSubmit={analyzeWorkbook}>
+        <label className="file-drop" htmlFor="risk-workbook">
+          <span className="file-icon" aria-hidden="true">↑</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium text-slate-200">{file?.name || 'Choose a security risk workbook'}</span>
+            <span className="mt-1 block text-xs text-slate-500">.xlsx · up to 2 MB · maximum 10 data rows</span>
+          </span>
+          <span className="browse-file">Browse</span>
+          <input
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            className="sr-only"
+            id="risk-workbook"
+            onChange={(event) => {
+              setFile(event.target.files?.[0] || null)
+              setResult(null)
+              setError('')
+            }}
+            type="file"
+          />
+        </label>
+        <button className="login-submit analyze-submit" disabled={!file || isAnalyzing} type="submit">
+          {isAnalyzing ? <><span className="loading-dot" /> Analyzing workbook…</> : <>Analyze workbook <span aria-hidden="true">→</span></>}
+        </button>
+      </form>
+
+      {error && <div className="login-error mt-4" role="alert">{error}</div>}
+
+      {result && (
+        <div className="mt-7" aria-live="polite">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-semibold">Analysis preview</h3>
+              <p className="mt-1 text-xs text-slate-400">{result.analyzed_rows} rows analyzed · Nothing has been saved or approved</p>
+            </div>
+            <span className="human-review-badge">Human review required</span>
+          </div>
+
+          <div className="risk-results-grid">
+            {result.results.map((risk) => (
+              <article className="risk-result-card" key={`${risk.serial_number}-${risk.project_name}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs text-cyan-200">{risk.serial_number} <span className="text-slate-600">/</span> {risk.project_name}</p>
+                    <h4 className="mt-2 text-base font-semibold leading-6 text-slate-100">{risk.potential_incident}</h4>
+                    <p className="mt-1 text-xs text-slate-500">{risk.threat_category}</p>
+                  </div>
+                  <span className={riskTone(risk.classification)}>{risk.classification} · {risk.risk_score}/25</span>
+                </div>
+
+                <div className="risk-meter-row" aria-label={`Likelihood ${risk.likelihood} out of 5; impact ${risk.impact} out of 5`}>
+                  <span>Likelihood <b>{risk.likelihood}/5</b></span>
+                  <span className="risk-multiplication">×</span>
+                  <span>Impact <b>{risk.impact}/5</b></span>
+                  <span className="risk-formula">Score <b>{risk.likelihood} × {risk.impact} = {risk.risk_score}</b></span>
+                </div>
+
+                <div className="risk-explanation">
+                  <p><b>Why this rating</b> {risk.rationale}</p>
+                </div>
+
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Suggested mitigations · review before use</p>
+                  <ul className="mt-2 space-y-2">
+                    {risk.mitigation_recommendations.map((recommendation, index) => (
+                      <li className="flex gap-2 text-sm leading-5 text-slate-300" key={`${index}-${recommendation}`}>
+                        <span className="text-cyan-300" aria-hidden="true">↗</span><span>{recommendation}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Dashboard({ user, token, onLogout }: { user: User; token: string; onLogout: () => void }) {
   return (
     <main className="min-h-screen px-5 py-7 text-slate-100 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
@@ -219,6 +398,8 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           </div>
         </section>
 
+        <RiskWorkbookPanel token={token} />
+
         <section className="pb-12">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
@@ -247,6 +428,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
+  const [token, setToken] = useState<string | null>(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
 
   useEffect(() => {
@@ -266,6 +448,7 @@ export default function App() {
         return response.json() as Promise<User>
       })
       .then((currentUser) => setUser(currentUser))
+      .then(() => setToken(token))
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === 'AbortError') return
         sessionStorage.removeItem(TOKEN_KEY)
@@ -278,16 +461,18 @@ export default function App() {
   function handleLogin(authenticatedUser: User, token: string) {
     sessionStorage.setItem(TOKEN_KEY, token)
     setUser(authenticatedUser)
+    setToken(token)
   }
 
   function handleLogout() {
     sessionStorage.removeItem(TOKEN_KEY)
     setUser(null)
+    setToken(null)
   }
 
   if (isCheckingSession) {
     return <main className="grid min-h-screen place-items-center text-sm text-slate-400">Checking your secure session…</main>
   }
 
-  return user ? <Dashboard user={user} onLogout={handleLogout} /> : <LoginScreen onLogin={handleLogin} />
+  return user && token ? <Dashboard user={user} token={token} onLogout={handleLogout} /> : <LoginScreen onLogin={handleLogin} />
 }

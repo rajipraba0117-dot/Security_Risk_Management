@@ -51,4 +51,10 @@ Authenticated project routes are under `/api/v1/projects`. Admins can view and m
 - `GET /api/v1/projects/{project_id}/members`
 - `POST /api/v1/projects/{project_id}/members`, `DELETE /api/v1/projects/{project_id}/members/{member_id}`
 
+## Excel risk analysis preview
+
+Authenticated users can download the workbook template from `GET /api/v1/security-risks/excel-template` and submit `.xlsx` files to `POST /api/v1/security-risks/analyze-excel`. The first sheet must include `serial_number`, `project`, and `description` columns; the upload is limited to 2 MB and 10 non-empty data rows. Project names must match a project the caller can access. Analysis requires a configured `OPENAI_API_KEY`.
+
+The API validates AI output, calculates likelihood × impact and the risk classification on the backend, and returns a preview for human review. It does **not** create `security_risks`, assessments, or mitigation actions, and it does not approve or execute recommendations. Re-upload after edits to analyze again. Imported descriptions are sent to the configured OpenAI API for analysis; do not upload confidential or personal information unless your organization permits that data transfer.
+
 Example login request body: `{"email":"admin@example.com","password":"your-password"}`. Do not put credentials in source files or commit them. The public user response never contains password hashes.

@@ -4,7 +4,7 @@ An academic project scaffold for a human-supervised security risk management sys
 
 ## Current milestone
 
-This repository contains the project structure, Codespaces and local development configuration, a responsive React login screen, a FastAPI health-check endpoint, SQLAlchemy domain models, trusted backend risk scoring, an initial Alembic schema migration, backend login/role-protected user management, and role-aware project/membership APIs. Task and risk workflows, AI analysis, and most application screens remain future milestones.
+This repository contains the project structure, Codespaces and local development configuration, a responsive React login/dashboard, a FastAPI health-check endpoint, SQLAlchemy domain models, trusted backend risk scoring, an initial Alembic schema migration, backend login/role-protected user management, role-aware project/membership APIs, and an authenticated Excel risk-analysis preview. Task workflows, saved risk management, and AI analysis beyond the spreadsheet preview remain future milestones.
 
 ## Prerequisites
 
@@ -30,6 +30,8 @@ This repository contains the project structure, Codespaces and local development
 If PowerShell blocks environment activation, either use Command Prompt or invoke the environment's Python directly (`.venv\\Scripts\\python.exe`).
 
 After the backend is running, open `http://127.0.0.1:5173` and sign in with the email address and password assigned by the administrator. The frontend calls the API through Vite's `/api` proxy; the bearer token is kept in the current browser tab's `sessionStorage` and removed when you sign out.
+
+For Excel AI analysis, set `OPENAI_API_KEY` in the ignored local `.env` (or as a Codespaces secret); do not place a key in source code. Each uploaded row is sent to the configured OpenAI provider and may incur API charges. Use only data approved for that transfer. Analysis returns a preview; it does not save risks or execute mitigations.
 
 ### Run the backend locally without Docker
 
@@ -89,8 +91,8 @@ Codespaces requires a GitHub account and is subject to the account's included us
 1. Project structure and environment setup (current scaffold).
 2. Database models and initial migration (implemented; migration still needs to be applied in a running database).
 3. Authentication and role-based access control (login screen, session-scoped bearer tokens, first-admin bootstrap, and admin user management implemented).
-4. Project management API (project CRUD and member management with role checks implemented; project frontend remains future work).
-5. Tasks and risk register.
-6. AI analysis with validated structured output and human review.
+4. Project management API (implemented; project frontend remains future work).
+5. Task management and persistent risk-register workflows.
+6. AI-assisted Excel risk preview with backend scoring and human review (implemented; persistent AI analysis workflow remains future work).
 7. Mitigation workflows, analytics, audit logging, and role-specific pages.
 8. Automated tests, security review, and deployment documentation.

@@ -132,6 +132,111 @@ a { color: inherit; text-decoration: none; }
 
 .logout-button:hover { border-color: rgba(103, 232, 249, 0.3); background: rgba(103, 232, 249, 0.06); }
 
+.risk-upload-panel {
+  margin-bottom: 48px;
+  border: 1px solid rgba(103, 232, 249, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(8, 47, 73, 0.28), rgba(15, 23, 42, 0.64));
+  padding: clamp(20px, 4vw, 32px);
+  box-shadow: 0 24px 70px rgba(2, 8, 23, 0.22);
+}
+
+.template-button,
+.browse-file {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 10px;
+  background: rgba(8, 145, 178, 0.08);
+  padding: 0 13px;
+  color: #a5f3fc;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.template-button:hover:not(:disabled),
+.browse-file:hover { background: rgba(8, 145, 178, 0.16); }
+.template-button:disabled { cursor: wait; opacity: 0.6; }
+
+.risk-upload-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.file-drop {
+  display: flex;
+  min-width: 0;
+  min-height: 66px;
+  align-items: center;
+  gap: 13px;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  border-radius: 13px;
+  background: rgba(2, 8, 23, 0.26);
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.file-drop:hover,
+.file-drop:focus-within { border-color: rgba(103, 232, 249, 0.6); background: rgba(8, 145, 178, 0.06); }
+.file-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: rgba(103, 232, 249, 0.08); color: #a5f3fc; font-size: 20px; }
+.browse-file { min-height: 34px; }
+.analyze-submit { width: auto; min-width: 190px; align-self: stretch; padding: 0 18px; }
+
+.human-review-badge {
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.07);
+  padding: 7px 10px;
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.risk-results-grid { display: grid; gap: 12px; }
+.risk-result-card { border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 15px; background: rgba(2, 8, 23, 0.34); padding: 19px; }
+.risk-badge { border: 1px solid transparent; border-radius: 999px; padding: 6px 9px; font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.risk-low { border-color: rgba(52, 211, 153, 0.2); background: rgba(16, 185, 129, 0.1); color: #6ee7b7; }
+.risk-medium { border-color: rgba(250, 204, 21, 0.2); background: rgba(234, 179, 8, 0.1); color: #fde047; }
+.risk-high { border-color: rgba(251, 146, 60, 0.2); background: rgba(249, 115, 22, 0.11); color: #fdba74; }
+.risk-critical { border-color: rgba(251, 113, 133, 0.23); background: rgba(225, 29, 72, 0.13); color: #fda4af; }
+
+.risk-meter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+  padding: 10px 12px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.risk-meter-row b { margin-left: 4px; color: #e2e8f0; font-weight: 650; }
+.risk-multiplication { color: #64748b; }
+.risk-formula { margin-left: auto; color: #67e8f9; }
+.risk-formula b { color: #a5f3fc; }
+.risk-explanation { margin-top: 13px; border-left: 2px solid rgba(103, 232, 249, 0.35); padding-left: 11px; color: #94a3b8; font-size: 12px; line-height: 1.65; }
+.risk-explanation b { margin-right: 5px; color: #cbd5e1; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .risk-upload-form { grid-template-columns: 1fr; }
+  .analyze-submit { width: 100%; min-height: 46px; }
+  .risk-formula { width: 100%; margin-left: 0; }
+  .file-drop { gap: 9px; padding: 9px; }
+  .browse-file { padding: 0 9px; }
+}
+
 @keyframes sentinel-spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {

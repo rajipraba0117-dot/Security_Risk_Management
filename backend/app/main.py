@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
 from app.api.projects import router as projects_router
+from app.api.risk_import import router as risk_import_router
+from app.api.risk_import import router as risk_import_router
 from app.core.config import settings
 
 app = FastAPI(
@@ -21,6 +23,8 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(projects_router)
+app.include_router(risk_import_router)
+app.include_router(risk_import_router)
 
 
 @app.get("/health", tags=["health"])
