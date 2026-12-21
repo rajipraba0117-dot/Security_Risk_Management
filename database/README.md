@@ -42,4 +42,13 @@ The command prompts for the initial admin email, name, and password. It refuses 
 
 If local login credentials are forgotten, run `python -m app.cli reset-password` from the backend directory with the same `DATABASE_URL` used by the API. This local-operator recovery flow prompts for the account email and new password, and writes an audit event; it does not expose a public password-reset endpoint.
 
+## Project API
+
+Authenticated project routes are under `/api/v1/projects`. Admins can view and manage all projects. Project Managers can create projects, own them, update them, manage their members, and delete projects they own. Security Analysts can view only projects where they are a member; they cannot create or change projects. Non-member access returns 404 to avoid disclosing project existence. Project owner and member actions are recorded in `audit_logs`.
+
+- `POST /api/v1/projects`, `GET /api/v1/projects`, `GET /api/v1/projects/{project_id}`
+- `PATCH /api/v1/projects/{project_id}`, `DELETE /api/v1/projects/{project_id}`
+- `GET /api/v1/projects/{project_id}/members`
+- `POST /api/v1/projects/{project_id}/members`, `DELETE /api/v1/projects/{project_id}/members/{member_id}`
+
 Example login request body: `{"email":"admin@example.com","password":"your-password"}`. Do not put credentials in source files or commit them. The public user response never contains password hashes.
