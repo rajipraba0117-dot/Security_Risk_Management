@@ -8,6 +8,7 @@ from openpyxl.utils import get_column_letter
 
 MAX_IMPORT_ROWS = 10
 MAX_DESCRIPTION_LENGTH = 5000
+MAX_PROJECT_NAME_LENGTH = 180
 REQUIRED_HEADERS = ("serial_number", "project", "description")
 
 
@@ -87,6 +88,10 @@ def parse_risk_workbook(content: bytes) -> list[ExcelRiskRow]:
                 )
             if len(serial) > 40:
                 raise ExcelImportError(f"Serial number on row {row_number} exceeds 40 characters.")
+            if len(project) > MAX_PROJECT_NAME_LENGTH:
+                raise ExcelImportError(
+                    f"Project name on row {row_number} exceeds {MAX_PROJECT_NAME_LENGTH} characters."
+                )
             if len(description) > MAX_DESCRIPTION_LENGTH:
                 raise ExcelImportError(
                     f"Description on row {row_number} exceeds {MAX_DESCRIPTION_LENGTH} characters."
@@ -131,7 +136,7 @@ def build_risk_template() -> bytes:
     guide = workbook.create_sheet("Instructions")
     guide.append(["Column", "What to enter"])
     guide.append(["serial_number", "Your unique row reference, such as RISK-001. Used to match results back to your source."])
-    guide.append(["project", "Exact name of a project you are allowed to access in this workspace."])
+    guide.append(["project", "Project name or label for analysis context. It can be a new project and does not need to exist in the workspace."])
     guide.append(["description", "Describe the system, observed concern, affected asset, or security-relevant context. Do not include passwords, API keys, or unnecessary personal data."])
     guide.append(["Limit", f"At most {MAX_IMPORT_ROWS} data rows per analysis; workbook maximum size is 2 MB."])
     guide.column_dimensions["A"].width = 22

@@ -276,7 +276,7 @@ function RiskWorkbookPanel({ token }: { token: string }) {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200">Security assessment</p>
           <h2 id="risk-upload-title" className="mt-2 text-2xl font-semibold tracking-tight">Analyze risks from Excel</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Upload a workbook with a serial number, project name, and description for each row. The AI suggests potential incidents and ratings; the backend calculates scores.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Upload a workbook with a serial number, project name, and description for each row. The project can be new or outside the current workspace. The AI suggests potential incidents and ratings; the backend calculates scores.</p>
         </div>
         <button className="template-button" disabled={isDownloading} onClick={downloadTemplate} type="button">
           {isDownloading ? 'Preparing…' : '↓  Download template'}

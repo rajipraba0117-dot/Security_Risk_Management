@@ -131,11 +131,17 @@ def test_analyze_upload_calculates_backend_score_and_persists_nothing(
     assert db.scalar(select(func.count()).select_from(RiskAssessment)) == 0
 
 
-def test_upload_rejects_non_xlsx_and_inaccessible_project(
+def test_upload_accepts_a_project_name_not_yet_in_the_workspace(
     api_setup: tuple[TestClient, Session, User, Project], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     client, _, _, _ = api_setup
-    monkeypatch.setattr("app.api.risk_import.analyze_risk_row", lambda **_kwargs: proposal())
+    analyzed_context: list[str] = []
+
+    def mocked_analysis(**kwargs: str) -> RiskAnalysisProposal:
+        analyzed_context.append(kwargs["project_name"])
+        return proposal()
+
+    monkeypatch.setattr("app.api.risk_import.analyze_risk_row", mocked_analysis)
     headers = login(client)
 
     bad_file = client.post(
@@ -143,14 +149,16 @@ def test_upload_rejects_non_xlsx_and_inaccessible_project(
         headers=headers,
         files={"file": ("risks.csv", b"not excel", "text/csv")},
     )
-    inaccessible = client.post(
+    new_project = client.post(
         "/api/v1/security-risks/analyze-excel",
         headers=headers,
-        files={"file": ("risks.xlsx", workbook_bytes("Private Project"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        files={"file": ("risks.xlsx", workbook_bytes("Orion"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
     )
 
     assert bad_file.status_code == 415
-    assert inaccessible.status_code == 422
+    assert new_project.status_code == 200
+    assert new_project.json()["results"][0]["project_name"] == "Orion"
+    assert analyzed_context == ["Orion"]
 
 
 def test_ai_not_configured_returns_clear_error_without_writing_risks(

@@ -31,7 +31,7 @@ If PowerShell blocks environment activation, either use Command Prompt or invoke
 
 After the backend is running, open `http://127.0.0.1:5173` and sign in with the email address and password assigned by the administrator. The frontend calls the API through Vite's `/api` proxy; the bearer token is kept in the current browser tab's `sessionStorage` and removed when you sign out.
 
-For Excel AI analysis, set `OPENAI_API_KEY` in the ignored local `.env` (or as a Codespaces secret); do not place a key in source code. Each uploaded row is sent to the configured OpenAI provider and may incur API charges. Use only data approved for that transfer. Analysis returns a preview; it does not save risks or execute mitigations.
+For Excel AI analysis, set `OPENAI_API_KEY` in the ignored local `.env` (or as a Codespaces secret); do not place a key in source code. The spreadsheet's project name is free text and does not need an existing project record. Each uploaded row is sent to the configured OpenAI provider and may incur API charges. Use only data approved for that transfer. Analysis returns a preview; it does not save risks or execute mitigations.
 
 ### Run the backend locally without Docker
 
