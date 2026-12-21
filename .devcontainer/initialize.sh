@@ -13,7 +13,7 @@ POSTGRES_PASSWORD=${db_password}
 DATABASE_URL=postgresql+psycopg://security_app:${db_password}@db:5432/security_risk_db
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
-VITE_API_BASE_URL=http://localhost:8000/api/v1
+VITE_API_BASE_URL=/api/v1
 EOF
 fi
 
