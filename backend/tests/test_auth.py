@@ -6,7 +6,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.api.dependencies import get_current_user
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -51,7 +50,7 @@ def auth_client(
 
 def test_login_and_current_user(auth_client: TestClient, db_session: Session) -> None:
     admin = User(
-        email="admin@example.test",
+        email="admin@example.com",
         full_name="Test Admin",
         password_hash=hash_password("correct-horse-battery-42"),
         role=UserRole.ADMIN,
@@ -83,7 +82,7 @@ def test_login_rejects_bad_password_and_unknown_email(
     auth_client: TestClient, db_session: Session
 ) -> None:
     admin = User(
-        email="admin@example.test",
+        email="admin@example.com",
         full_name="Test Admin",
         password_hash=hash_password("correct-horse-battery-42"),
         role=UserRole.ADMIN,
@@ -97,7 +96,7 @@ def test_login_rejects_bad_password_and_unknown_email(
     )
     unknown_user = auth_client.post(
         "/api/v1/auth/login",
-        json={"email": "missing@example.test", "password": "wrong-password"},
+        json={"email": "missing@example.com", "password": "wrong-password"},
     )
 
     assert wrong_password.status_code == 401
@@ -107,7 +106,7 @@ def test_login_rejects_bad_password_and_unknown_email(
 
 def test_inactive_user_cannot_login(auth_client: TestClient, db_session: Session) -> None:
     user = User(
-        email="inactive@example.test",
+        email="inactive@example.com",
         full_name="Inactive User",
         password_hash=hash_password("correct-horse-battery-42"),
         role=UserRole.SECURITY_ANALYST,
@@ -125,7 +124,7 @@ def test_inactive_user_cannot_login(auth_client: TestClient, db_session: Session
 
 def test_user_management_is_admin_only(auth_client: TestClient, db_session: Session) -> None:
     analyst = User(
-        email="analyst@example.test",
+        email="analyst@example.com",
         full_name="Test Analyst",
         password_hash=hash_password("correct-horse-battery-42"),
         role=UserRole.SECURITY_ANALYST,
@@ -147,7 +146,7 @@ def test_admin_can_create_users_without_exposing_password_hash(
     auth_client: TestClient, db_session: Session
 ) -> None:
     admin = User(
-        email="admin@example.test",
+        email="admin@example.com",
         full_name="Test Admin",
         password_hash=hash_password("correct-horse-battery-42"),
         role=UserRole.ADMIN,
@@ -163,7 +162,7 @@ def test_admin_can_create_users_without_exposing_password_hash(
         "/api/v1/users",
         headers={"Authorization": f"Bearer {token}"},
         json={
-            "email": "manager@example.test",
+            "email": "manager@example.com",
             "full_name": "Project Manager",
             "password": "a-very-long-safe-password",
             "role": "project_manager",
@@ -177,7 +176,7 @@ def test_admin_can_create_users_without_exposing_password_hash(
 
 def test_last_admin_cannot_be_deactivated(auth_client: TestClient, db_session: Session) -> None:
     admin = User(
-        email="admin@example.test",
+        email="admin@example.com",
         full_name="Test Admin",
         password_hash=hash_password("correct-horse-battery-42"),
         role=UserRole.ADMIN,
