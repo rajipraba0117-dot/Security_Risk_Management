@@ -4,7 +4,7 @@ An academic project scaffold for a human-supervised security risk management sys
 
 ## Current milestone
 
-This repository currently contains the project structure, local development configuration, a frontend placeholder, and a FastAPI health-check endpoint. Authentication, business modules, database models, migrations, and AI analysis are intentionally staged for later milestones and are not represented as implemented yet.
+This repository contains the project structure, Codespaces and local development configuration, a responsive frontend scaffold, a FastAPI health-check endpoint, initial SQLAlchemy domain models, trusted backend risk scoring, and an initial Alembic schema migration. Authentication/API workflows, AI analysis, and business screens are still future milestones.
 
 ## Prerequisites
 
@@ -69,7 +69,7 @@ Codespaces requires a GitHub account and is subject to the account's included us
 ## Development roadmap
 
 1. Project structure and environment setup (current scaffold).
-2. Database configuration and initial migration.
+2. Database models and initial migration (implemented; migration still needs to be applied in a running database).
 3. Authentication and role-based access control.
 4. Project management.
 5. Tasks and risk register.

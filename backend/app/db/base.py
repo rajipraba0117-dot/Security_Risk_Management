@@ -2,4 +2,4 @@ from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
-    """Base class for SQLAlchemy models added in the database milestone."""
+    """Declarative base shared by all SQLAlchemy models."""

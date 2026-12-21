@@ -11,6 +11,8 @@ __pycache__/
 venv/
 .backend-packages/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
 
